@@ -4,7 +4,7 @@ import CoreGraphics
 enum ScrollImageComposer {
     static let maximumPixels = 32_000_000
     static func append(top: CGImage, bottom: CGImage, overlap: Int) throws -> CGImage {
-        guard top.width == bottom.width, overlap >= 0, overlap < bottom.height else {
+        guard top.width == bottom.width, overlap >= 0, overlap <= top.height, overlap < bottom.height else {
             throw ScreenshotError.processingFailed("The captured window changed size or the overlap is invalid. Start a new capture.")
         }
         let addedHeight = bottom.height - overlap

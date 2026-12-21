@@ -27,7 +27,11 @@
         "multi_display": "pending-device",
         "screen_recording_permissions": "pending-device",
         "history_migration": "pending-device",
-        "app_store_validation": "pending-app-store-connect"
+        "app_store_validation": "pending-app-store-connect",
+        "keyboard_accessibility": "pending-device",
+        "visual_accessibility": "pending-device",
+        "store_feature_policy": "pending-device",
+        "exported_app_preflight": "pending-signed-export"
       },
       "evidence": {
         "configuration": [
@@ -148,5 +152,10 @@
       "ios_search_quality": "pending-device",
       "representative_ocr": "pending-corpus"
     }
+  },
+  "iteration_2026_12_20": {
+    "status": "blocked",
+    "base_commit": "d98d46ff05004cec31635839b18a59ca70363b04",
+    "note": "Prior platform validation above is historical. Changed shipping inputs require fresh native and signed-candidate evidence. See qa/ITERATION_2026-12-20.md."
   }
 }

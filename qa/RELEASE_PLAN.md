@@ -1,3 +1,9 @@
+# December verification update
+
+Use [QUALITY_VERIFICATION.md](QUALITY_VERIFICATION.md) for the new local runner,
+representative OCR gate, scroll/AX tests and exported-app preflight. Current evidence and
+remaining blockers are recorded in [ITERATION_2026-12-20.md](ITERATION_2026-12-20.md).
+
 # Textractor Pro release plan
 
 Updated November 9, 2026. **Status: implementation candidate; submission is blocked until

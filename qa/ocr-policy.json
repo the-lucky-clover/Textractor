@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "minimum_iterations": 3,
+  "maximum_p95_ms": 1500,
+  "categories": {
+    "clean_prose": {"minimum_cases": 2, "maximum_cer": 0.01},
+    "code": {"minimum_cases": 2, "maximum_cer": 0.05},
+    "small_text": {"minimum_cases": 2, "maximum_cer": 0.10},
+    "degraded": {"minimum_cases": 2, "maximum_cer": 0.10},
+    "multilingual": {"minimum_cases": 2, "maximum_cer": 0.05},
+    "vertical": {"minimum_cases": 2, "maximum_cer": 0.10},
+    "blank": {"minimum_cases": 2}
+  }
+}

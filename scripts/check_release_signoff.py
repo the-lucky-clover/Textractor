@@ -20,6 +20,7 @@ PLATFORM_CHECKS = {
         "ocr_benchmark", "representative_ocr", "continuity_photo", "continuity_multipage",
         "camera_cancel", "voiceover", "multi_display", "screen_recording_permissions",
         "history_migration", "app_store_validation",
+        "keyboard_accessibility", "visual_accessibility", "store_feature_policy", "exported_app_preflight",
     ),
     "ios": COMMON + (
         "ios_build", "ios_unit_tests", "ios_ui_playtests", "release_archive",
@@ -36,6 +37,7 @@ PLATFORM_PATHS = {
     "macos": COMMON_PATHS + (
         "Sources", "Tests", "Package.swift", "Package.resolved", "build.sh", "install.sh",
         "appstore/macos",
+        "qa/ocr-policy.json",
     ),
     "ios": COMMON_PATHS + ("ios", "appstore/ios"),
 }

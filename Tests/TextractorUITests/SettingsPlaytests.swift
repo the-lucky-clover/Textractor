@@ -22,6 +22,34 @@ final class SettingsPlaytests: XCTestCase {
     private func textValue(_ element: XCUIElement) -> String {
         (element.value as? String) ?? element.label
     }
+    func testTourDefaultAndCancelKeyboardActions() {
+        let replay = app.buttons["settings.onboarding.replay"]
+        reveal(replay)
+        replay.click()
+        XCTAssertTrue(app.buttons["onboarding.next"].waitForExistence(timeout: 5))
+        app.typeKey(.return, modifierFlags: [])
+        let progress = app.staticTexts["onboarding.progress"]
+        let advanced = NSPredicate(format: "value == %@ OR label == %@", "2 of 4", "2 of 4")
+        expectation(for: advanced, evaluatedWith: progress)
+        waitForExpectations(timeout: 5)
+        app.typeKey(.escape, modifierFlags: [])
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["onboarding.skip"])
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(app.windows["Settings"].exists)
+    }
+
+    func testSettingsControlsExposeNamesAndRemainReachable() {
+        for id in ["settings.onboarding.replay", "settings.capture.test", "settings.continuity"] {
+            let control = app.buttons[id]
+            reveal(control)
+            XCTAssertTrue(control.isHittable, id)
+            XCTAssertFalse(control.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, id)
+        }
+        let picker = app.popUpButtons["settings.language"]
+        reveal(picker)
+        XCTAssertFalse(picker.label.isEmpty)
+        // AX labels/reachability are partial coverage, not a VoiceOver acceptance result.
+    }
     func testUSEnglishPersistsAfterRelaunch() {
         let picker = app.popUpButtons["settings.language"]
         reveal(picker)

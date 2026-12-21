@@ -41,26 +41,31 @@ final class CaptureQualityTests: XCTestCase {
     }
     func testMeasuredOCRFixtures() async throws {
         let fixtures = [
-            ("prose", "The quick brown fox jumps over the lazy dog."),
-            ("numbers", "Order 123456 total 42.95 reference 2026"),
-            ("code", "let count = 42; print(count + 1)")
+            ("prose", "The quick brown fox jumps over the lazy dog.", 30.0, false, "en-US"),
+            ("numbers", "Order 123456 total 42.95 reference 2026", 30.0, false, "en-US"),
+            ("code", "let count = 42; print(count + 1)", 30.0, false, "en-US"),
+            ("small", "Small text: Order 123456 total 42.95", 14.0, false, "en-US"),
+            ("dark", "Light text on a dark background 12345", 24.0, true, "en-US"),
+            ("french", "Le café est ouvert. Bonjour à tous !", 30.0, false, "fr-FR"),
+            ("german", "Grüße aus München. Straße Nummer 42.", 30.0, false, "de-DE")
         ]
         var samples: [[String: Any]] = []
-        for (id, text) in fixtures {
+        for (id, text, size, dark, language) in fixtures {
             let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1200, pixelsHigh: 240,
                 bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
             let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep: bitmap))
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = context
-            NSColor.white.setFill()
+            (dark ? NSColor.black : NSColor.white).setFill()
             NSRect(x: 0, y: 0, width: 1200, height: 240).fill()
             (text as NSString).draw(at: NSPoint(x: 40, y: 100), withAttributes: [
-                .font: NSFont.monospacedSystemFont(ofSize: 30, weight: .regular), .foregroundColor: NSColor.black])
+                .font: NSFont.monospacedSystemFont(ofSize: CGFloat(size), weight: .regular),
+                .foregroundColor: dark ? NSColor.white : NSColor.black])
             NSGraphicsContext.restoreGraphicsState()
             let image = try XCTUnwrap(bitmap.cgImage)
             for iteration in 0..<6 {
                 let start = ProcessInfo.processInfo.systemUptime
-                let output = await OCRService.shared.recognizeText(in: image, preferredLanguages: ["en-US"])
+                let output = await OCRService.shared.recognizeText(in: image, preferredLanguages: [language])
                 let latency = (ProcessInfo.processInfo.systemUptime - start) * 1000
                 XCTAssertFalse(output.joinedText.isEmpty, id)
                 if iteration > 0 { // warm-up is excluded, never hidden within measured latency
@@ -70,7 +75,7 @@ final class CaptureQualityTests: XCTestCase {
             }
         }
         let environment = ["os": ProcessInfo.processInfo.operatingSystemVersionString,
-                           "hardware": ProcessInfo.processInfo.hostName, "corpus": "rendered-v1-1200x240-30pt"]
+                           "hardware": ProcessInfo.processInfo.hostName, "corpus": "rendered-v2-1200x240-mixed-fonts-languages"]
         let data = try JSONSerialization.data(withJSONObject: ["environment": environment, "samples": samples], options: [.prettyPrinted, .sortedKeys])
         let directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TEXTRACTOR_QA_OUTPUT"] ?? NSTemporaryDirectory())
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

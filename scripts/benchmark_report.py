@@ -18,20 +18,28 @@ def distance(expected, actual):
 
 
 def score(data):
-    samples = data['samples']
-    if not samples:
+    samples = data.get('samples') if isinstance(data, dict) else None
+    if not isinstance(samples, list) or not samples:
         raise ValueError('No measured samples')
     errors = characters = exact = 0
     times = []
     ids = set()
     for sample in samples:
+        if not isinstance(sample, dict) or not isinstance(sample.get('case_id'), str) or not sample['case_id'].strip():
+            raise ValueError('Each sample requires a case_id')
+        if type(sample.get('iteration')) is not int or sample['iteration'] < 1:
+            raise ValueError('Measured iterations must be positive integers; exclude warm-up')
         key = (sample['case_id'], sample['iteration'])
         if key in ids:
             raise ValueError(f'Duplicate sample: {key}')
         ids.add(key)
-        expected, actual = sample['expected'], sample['actual']
+        expected, actual = sample.get('expected'), sample.get('actual')
+        if not isinstance(expected, str) or not isinstance(actual, str):
+            raise ValueError('Expected and actual text must be strings')
         if not expected:
             raise ValueError('Expected text cannot be empty')
+        if type(sample.get('latency_ms')) not in (int, float):
+            raise ValueError('Latency must be a number')
         duration = float(sample['latency_ms'])
         if not math.isfinite(duration) or duration < 0:
             raise ValueError('Latency must be finite and nonnegative')
@@ -46,13 +54,13 @@ def score(data):
 
 
 def compare(baseline, candidate):
-    if baseline.get('environment') != candidate.get('environment'):
+    before, after = score(baseline), score(candidate)
+    if not isinstance(baseline.get('environment'), dict) or not baseline['environment'] or baseline.get('environment') != candidate.get('environment'):
         raise ValueError('Use identical hardware, OS, display scale and capture corpus')
     left = {(x['case_id'], x['iteration']): x['expected'] for x in baseline['samples']}
     right = {(x['case_id'], x['iteration']): x['expected'] for x in candidate['samples']}
     if left != right:
         raise ValueError('Samples or expected text do not match')
-    before, after = score(baseline), score(candidate)
     return {'baseline': before, 'candidate': after,
             'character_error_rate_change_pp': 100 * (after['character_error_rate'] - before['character_error_rate']),
             'p95_latency_reduction_percent': None if before['latency_p95_ms'] == 0 else 100 * (1 - after['latency_p95_ms'] / before['latency_p95_ms'])}

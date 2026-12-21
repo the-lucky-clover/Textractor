@@ -26,6 +26,8 @@ public struct ClipboardToastView: View {
     }
 
     @State private var appear: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    private var reduceMotion: Bool { systemReduceMotion || appState.settings.reduceMotion }
 
     /// Two-way binding that funnels the weirdness slider through `AppState`,
     /// which writes back to `SettingsStore` (the real source of truth).
@@ -73,14 +75,15 @@ public struct ClipboardToastView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(borderColor.opacity(0.5), lineWidth: 1)
         )
-        .scaleEffect(appear ? 1.0 : 0.9)
+        .scaleEffect(reduceMotion || appear ? 1.0 : 0.9)
         .opacity(appear ? 1.0 : 0)
         .onAppear {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.8)) {
                 appear = true
             }
         }
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .transition(reduceMotion ? .identity : .move(edge: .top).combined(with: .opacity))
+        .environment(\.accessibilityReduceMotion, reduceMotion)
     }
 
     // MARK: - Header
@@ -90,6 +93,7 @@ public struct ClipboardToastView: View {
             ZStack {
                 if toast.kind == .success {
                     AnimatedCheckmark(size: 34, lineWidth: 3.5)
+                        .accessibilityHidden(true) // The adjacent headline conveys success.
                 } else {
                     Circle().fill(borderColor.opacity(0.16)).frame(width: 32, height: 32)
                     if toast.screenRecordingDenied {

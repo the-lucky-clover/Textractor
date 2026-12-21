@@ -1,3 +1,10 @@
+# Current iteration notice — December 20, 2026
+
+The newer [verification iteration](ITERATION_2026-12-20.md) passes 71 portable tests but
+has not run native tests or signed-build acceptance. Earlier results below are historical;
+they do not approve the changed source. Use [the expanded checks](QUALITY_VERIFICATION.md)
+for the next local Mac run.
+
 # Native QA and production signoff
 
 ## November 9 verified macOS release candidate

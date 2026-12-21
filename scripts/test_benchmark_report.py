@@ -43,5 +43,15 @@ class BenchmarkTests(unittest.TestCase):
         data = self.sample()
         for sample in data['samples']: sample['latency_ms'] = 0
         self.assertIsNone(compare(data, data)['p95_latency_reduction_percent'])
+    def test_missing_environment_cannot_claim_comparability(self):
+        data = self.sample()
+        del data['environment']
+        with self.assertRaises(ValueError): compare(data, data)
+    def test_malformed_and_warmup_samples_rejected(self):
+        for key, value in [('case_id', ''), ('iteration', 0), ('iteration', True),
+                           ('expected', None), ('actual', 123), ('latency_ms', True)]:
+            data = self.sample()
+            data['samples'][0][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError): score(data)
 
 if __name__ == '__main__': unittest.main()

@@ -118,6 +118,11 @@ class SourceEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "New.swift"):
             verify_tested_source(self.root, self.commit, "macos")
 
+    def test_ocr_policy_changes_invalidate_macos_evidence(self):
+        self.write("qa/ocr-policy.json", '{"maximum_p95_ms": 9000}\n')
+        with self.assertRaisesRegex(ValueError, "ocr-policy.json"):
+            verify_tested_source(self.root, self.commit, "macos")
+
     def test_pipeline_and_listing_changes_rejected(self):
         for path in ("fastlane/Fastfile", "appstore/macos/en-US.json"):
             with self.subTest(path=path):

@@ -25,6 +25,8 @@ public struct OnboardingRootView: View {
                     .accessibilityIdentifier("onboarding.progress")
             }
             ProgressView(value: Double(step + 1), total: 4).tint(BreakingDad.toxicGreen)
+                .accessibilityLabel("Welcome tour progress")
+                .accessibilityValue("Step \(step + 1) of 4")
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     switch step {
@@ -58,6 +60,7 @@ public struct OnboardingRootView: View {
             }
             HStack {
                 Button("Skip tour") { onComplete(choseLanguage ? language : nil) }
+                    .keyboardShortcut(.cancelAction)
                     .accessibilityIdentifier("onboarding.skip")
                 Spacer()
                 if step > 0 {
