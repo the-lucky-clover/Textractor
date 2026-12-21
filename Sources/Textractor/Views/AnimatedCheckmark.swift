@@ -15,32 +15,34 @@ public struct AnimatedCheckmark: View {
     @State private var drawProgress: CGFloat = 0
     @State private var scale: CGFloat = 0.6
     @State private var ringOpacity: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.green.opacity(ringOpacity), lineWidth: lineWidth + 1)
+                .stroke(Color.green.opacity(reduceMotion ? 1 : ringOpacity), lineWidth: lineWidth + 1)
                 .frame(width: size, height: size)
 
             Circle()
                 .fill(Color.green.opacity(0.16))
                 .frame(width: size * 0.86, height: size * 0.86)
-                .scaleEffect(scale)
+                .scaleEffect(reduceMotion ? 1 : scale)
 
             CheckShape()
-                .trim(from: 0, to: drawProgress)
+                .trim(from: 0, to: reduceMotion ? 1 : drawProgress)
                 .stroke(
                     Color.green,
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round)
                 )
                 .frame(width: size * 0.5, height: size * 0.5)
-                .scaleEffect(scale)
+                .scaleEffect(reduceMotion ? 1 : scale)
         }
         .frame(width: size, height: size)
         .onAppear(perform: runAnimation)
     }
 
     private func runAnimation() {
+        guard !reduceMotion else { return }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) {
             scale = 1.0
         }
