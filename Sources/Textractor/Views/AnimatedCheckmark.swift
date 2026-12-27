@@ -7,15 +7,19 @@ public struct AnimatedCheckmark: View {
     public var size: CGFloat = 56
     public var lineWidth: CGFloat = 4
 
-    public init(size: CGFloat = 56, lineWidth: CGFloat = 4) {
+    private let appReduceMotion: Bool
+
+    public init(size: CGFloat = 56, lineWidth: CGFloat = 4, appReduceMotion: Bool = false) {
         self.size = size
         self.lineWidth = lineWidth
+        self.appReduceMotion = appReduceMotion
     }
 
     @State private var drawProgress: CGFloat = 0
     @State private var scale: CGFloat = 0.6
     @State private var ringOpacity: Double = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    private var reduceMotion: Bool { systemReduceMotion || appReduceMotion }
 
     public var body: some View {
         ZStack {
@@ -39,10 +43,16 @@ public struct AnimatedCheckmark: View {
         }
         .frame(width: size, height: size)
         .onAppear(perform: runAnimation)
+        .onChange(of: reduceMotion) { _, isReduced in
+            if isReduced { finishWithoutAnimation() }
+        }
     }
 
     private func runAnimation() {
-        guard !reduceMotion else { return }
+        guard !reduceMotion else {
+            finishWithoutAnimation()
+            return
+        }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) {
             scale = 1.0
         }
@@ -50,6 +60,16 @@ public struct AnimatedCheckmark: View {
             drawProgress = 1.0
         }
         withAnimation(.easeOut(duration: 0.4).delay(0.18)) {
+            ringOpacity = 1.0
+        }
+    }
+
+    private func finishWithoutAnimation() {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            scale = 1.0
+            drawProgress = 1.0
             ringOpacity = 1.0
         }
     }

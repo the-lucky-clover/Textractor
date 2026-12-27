@@ -83,7 +83,6 @@ public struct ClipboardToastView: View {
             }
         }
         .transition(reduceMotion ? .identity : .move(edge: .top).combined(with: .opacity))
-        .environment(\.accessibilityReduceMotion, reduceMotion)
     }
 
     // MARK: - Header
@@ -92,7 +91,7 @@ public struct ClipboardToastView: View {
         HStack(spacing: 10) {
             ZStack {
                 if toast.kind == .success {
-                    AnimatedCheckmark(size: 34, lineWidth: 3.5)
+                    AnimatedCheckmark(size: 34, lineWidth: 3.5, appReduceMotion: reduceMotion)
                         .accessibilityHidden(true) // The adjacent headline conveys success.
                 } else {
                     Circle().fill(borderColor.opacity(0.16)).frame(width: 32, height: 32)
