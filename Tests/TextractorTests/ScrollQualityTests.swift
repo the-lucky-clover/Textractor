@@ -6,10 +6,17 @@ import CoreGraphics
 /// These do not certify the experimental automatic scroll-distance estimator.
 final class ScrollQualityTests: XCTestCase {
     private func raster(start: Int, rows: Int, width: Int = 7) throws -> CGImage {
-        let pixels: [UInt8] = (start..<(start + rows)).flatMap { row in
-            (0..<width).flatMap { column in
-                [UInt8((row * 17 + column * 3) % 256), UInt8((row * 7) % 256),
-                 UInt8((column * 31) % 256), UInt8(255)]
+        var pixels: [UInt8] = []
+        pixels.reserveCapacity(rows * width * 4)
+        for row in start..<(start + rows) {
+            let green = UInt8((row * 7) % 256)
+            for column in 0..<width {
+                let red = UInt8((row * 17 + column * 3) % 256)
+                let blue = UInt8((column * 31) % 256)
+                pixels.append(red)
+                pixels.append(green)
+                pixels.append(blue)
+                pixels.append(255)
             }
         }
         let provider = try XCTUnwrap(CGDataProvider(data: Data(pixels) as CFData))
