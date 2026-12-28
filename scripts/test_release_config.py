@@ -1,11 +1,12 @@
 import copy
+import json
 from pathlib import Path
 import struct
 import tempfile
 import unittest
 import zlib
 
-from check_release_config import CONFIRMATIONS, manifest_errors, metadata_errors, png_has_alpha
+from check_release_config import CONFIRMATIONS, manifest_errors, metadata_errors, png_has_alpha, mac_catalog_errors
 
 
 class MetadataTests(unittest.TestCase):
@@ -105,6 +106,34 @@ class IconTests(unittest.TestCase):
         if transparent_palette:
             data += chunk(b"tRNS", b"\x00")
         return data + chunk(b"IEND", b"")
+
+    def test_mac_catalog_requires_all_dimensions_and_slots(self):
+        with tempfile.TemporaryDirectory() as folder:
+            catalog = Path(folder) / "MacAssets.xcassets"
+            iconset = catalog / "AppIcon.appiconset"
+            color = catalog / "BrandGreen.colorset"
+            iconset.mkdir(parents=True)
+            color.mkdir()
+            (catalog / "Contents.json").write_text(json.dumps({"info": {"version": 1}}))
+            (color / "Contents.json").write_text(json.dumps({"info": {"version": 1}, "colors": [{}]}))
+            entries = []
+            for size in (16, 32, 128, 256, 512):
+                for scale in (1, 2):
+                    name = f"{size}-{scale}.png"
+                    # Only the dimensions header is needed for this isolated validator test.
+                    data = bytearray(self.png(2))
+                    data[16:24] = struct.pack(">II", size * scale, size * scale)
+                    (iconset / name).write_bytes(data)
+                    entries.append({"idiom": "mac", "size": f"{size}x{size}",
+                                    "scale": f"{scale}x", "filename": name})
+            manifest = iconset / "Contents.json"
+            manifest.write_text(json.dumps({"images": entries}))
+            self.assertEqual(mac_catalog_errors(catalog), [])
+            manifest.write_text(json.dumps({"images": entries[:-1]}))
+            self.assertTrue(mac_catalog_errors(catalog))
+            manifest.write_text(json.dumps({"images": entries}))
+            (iconset / entries[0]["filename"]).write_bytes(self.png(2))
+            self.assertTrue(mac_catalog_errors(catalog))
 
     def test_alpha_channels_and_palette_transparency_are_rejected(self):
         with tempfile.TemporaryDirectory() as folder:

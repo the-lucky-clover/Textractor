@@ -3,8 +3,9 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from verify_macos_bundle import REQUIRED_RESOURCES, bundle_errors, mach_o_architectures
+from verify_macos_bundle import REQUIRED_RESOURCES, bundle_errors, compiled_catalog_errors, mach_o_architectures
 
 
 class MacBundleTests(unittest.TestCase):
@@ -18,7 +19,7 @@ class MacBundleTests(unittest.TestCase):
         self.executable.write_bytes(b"\xcf\xfa\xed\xfe" + struct.pack("<I", 0x0100000C) + bytes(24))
         self.executable.chmod(0o755)
         self.info = {
-            "CFBundleIdentifier": "com.textractor.app", "CFBundleName": "Textractor Pro",
+            "CFBundleIdentifier": "com.stevenpounds.textractor", "CFBundleName": "Textractor Pro",
             "CFBundleDisplayName": "Textractor Pro", "CFBundleExecutable": "Textractor",
             "CFBundlePackageType": "APPL", "LSMinimumSystemVersion": "14.0",
             "CFBundleShortVersionString": "2.0.0", "CFBundleVersion": "2000",
@@ -53,7 +54,39 @@ class MacBundleTests(unittest.TestCase):
         executable[4096:4104] = b"\xcf\xfa\xed\xfe" + struct.pack("<I", 0x01000007)
         executable[8192:8200] = b"\xcf\xfa\xed\xfe" + struct.pack("<I", 0x0100000C)
         self.executable.write_bytes(executable)
+        # Test fixture only; Apple assetutil validation is exercised on real macOS archives.
+        (self.resources / "Assets.car").write_bytes(b"BOMStorefixture")
         self.assertEqual(bundle_errors(self.app, require_universal=True), [])
+
+    def test_missing_nested_empty_and_invalid_catalog_are_rejected(self):
+        self.assertTrue(compiled_catalog_errors(self.app))
+        nested = self.resources / "Textractor_Textractor.bundle"
+        nested.mkdir()
+        (nested / "Assets.car").write_bytes(b"BOMStorefixture")
+        self.assertTrue(compiled_catalog_errors(self.app))
+        car = self.resources / "Assets.car"
+        for data in (b"", b"BOMStore", b"not a catalog"):
+            car.write_bytes(data)
+            self.assertTrue(compiled_catalog_errors(self.app))
+        car.write_bytes(b"BOMStorefixture")
+        self.assertEqual(compiled_catalog_errors(self.app), [])
+
+    def test_native_catalog_inspection_requires_expected_rendition(self):
+        (self.resources / "Assets.car").write_bytes(b"BOMStorefixture")
+        with patch("verify_macos_bundle.sys.platform", "darwin"), \
+             patch("verify_macos_bundle.subprocess.run") as runner:
+            runner.return_value.stdout = '[{"Name":"BrandGreen"}]'
+            self.assertEqual(compiled_catalog_errors(self.app, inspect_catalog=True), [])
+            runner.return_value.stdout = '[{"Name":"Other"}]'
+            self.assertTrue(compiled_catalog_errors(self.app, inspect_catalog=True))
+            runner.return_value.stdout = 'not valid JSON'
+            self.assertTrue(compiled_catalog_errors(self.app, inspect_catalog=True))
+
+    def test_external_catalog_symlink_rejected(self):
+        outside = Path(self.directory.name) / "Assets.car"
+        outside.write_bytes(b"BOMStorefixture")
+        (self.resources / "Assets.car").symlink_to(outside)
+        self.assertTrue(compiled_catalog_errors(self.app))
 
     def test_flattened_menu_resources_are_not_accepted(self):
         for filename in ("textractor-menubar@1x.png", "textractor-menubar@2x.png"):

@@ -139,6 +139,45 @@ def png_has_alpha(path):
                 return False
 
 
+def mac_catalog_errors(catalog):
+    """Require all ten macOS render sizes and an actual named color asset."""
+    catalog = Path(catalog).resolve()
+    iconset = catalog / "AppIcon.appiconset"
+    expected = {(size, scale) for size in (16, 32, 128, 256, 512) for scale in (1, 2)}
+    found = set()
+    try:
+        for manifest in (catalog / "Contents.json", catalog / "BrandGreen.colorset/Contents.json"):
+            data = json.loads(manifest.read_text())
+            if not isinstance(data.get("info"), dict) or data["info"].get("version") != 1:
+                raise ValueError(f"Invalid asset manifest: {manifest.name}")
+        if not json.loads((catalog / "BrandGreen.colorset/Contents.json").read_text()).get("colors"):
+            raise ValueError("BrandGreen catalog color is missing")
+        items = json.loads((iconset / "Contents.json").read_text())["images"]
+        if not isinstance(items, list):
+            raise ValueError("AppIcon images must be an array")
+        for item in items:
+            if item.get("idiom") != "mac":
+                raise ValueError("Unexpected macOS AppIcon idiom")
+            size = re.fullmatch(r"(16|32|128|256|512)x\1", item.get("size", ""))
+            scale = re.fullmatch(r"([12])x", item.get("scale", ""))
+            if not size or not scale:
+                raise ValueError("Invalid macOS AppIcon slot")
+            slot = (int(size[1]), int(scale[1]))
+            if slot in found:
+                raise ValueError(f"Duplicate AppIcon slot: {slot}")
+            found.add(slot)
+            filename = item["filename"]
+            icon = (iconset / filename).resolve()
+            pixels = slot[0] * slot[1]
+            if icon.parent != iconset or png_dimensions(icon) != (pixels, pixels):
+                raise ValueError(f"Incorrect icon size or location: {filename}")
+        if found != expected:
+            raise ValueError(f"Missing macOS AppIcon slots: {sorted(expected - found)}")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return [f"macOS asset catalog: {error}"]
+    return []
+
+
 def check_configuration(root, platform, submission=False):
     root = Path(root).resolve()
     if platform not in MANIFESTS:
@@ -157,7 +196,7 @@ def check_configuration(root, platform, submission=False):
     if platform == "macos":
         info = load_plist("Sources/Textractor/Info.plist")
         expected = {"CFBundleName": PRODUCT, "CFBundleDisplayName": PRODUCT,
-                    "CFBundleIdentifier": "com.textractor.app", "CFBundleExecutable": "Textractor"}
+                    "CFBundleIdentifier": "com.stevenpounds.textractor", "CFBundleExecutable": "Textractor"}
         for key, value in expected.items():
             if info.get(key) != value:
                 errors.append(f"macOS {key} must remain {value}")
@@ -174,6 +213,7 @@ def check_configuration(root, platform, submission=False):
         icon = root / "Sources/Textractor/Resources/textractor.icns"
         if not icon.is_file() or icon.stat().st_size < 8:
             errors.append("macOS app icon is missing")
+        errors.extend(mac_catalog_errors(root / "Sources/Textractor/Resources/MacAssets.xcassets"))
     else:
         icons = root / "ios/TextractorMobile/Assets.xcassets/AppIcon.appiconset"
         try:

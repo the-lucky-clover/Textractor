@@ -7,11 +7,14 @@ It catches packaging failures that a successful Swift compile cannot detect.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import plistlib
 import re
 import struct
+import subprocess
+import sys
 
 from check_release_config import manifest_errors
 
@@ -76,7 +79,31 @@ def mach_o_architectures(path: Path) -> set[str]:
         return architectures
 
 
-def bundle_errors(app: Path, *, require_universal: bool = False) -> list[str]:
+def compiled_catalog_errors(app: Path, *, inspect_catalog: bool = False) -> list[str]:
+    """Fail preflight if Assets.car is absent, misplaced, or not readable by Apple tooling."""
+    car = app / "Contents/Resources/Assets.car"
+    try:
+        if not car.resolve().is_relative_to(app) or car.is_symlink() or not car.is_file():
+            raise ValueError("missing main-bundle Contents/Resources/Assets.car")
+        with car.open("rb") as stream:
+            if stream.read(8) != b"BOMStore" or car.stat().st_size <= 8:
+                raise ValueError("Assets.car is not a nonempty compiled asset catalog")
+        if inspect_catalog:
+            if sys.platform != "darwin":
+                raise ValueError("native asset catalog inspection requires macOS")
+            result = subprocess.run(["/usr/bin/assetutil", "-I", str(car)],
+                                    capture_output=True, text=True, check=True)
+            renditions = json.loads(result.stdout)
+            if not isinstance(renditions, list) or not any(
+                isinstance(item, dict) and item.get("Name") == "BrandGreen" for item in renditions
+            ):
+                raise ValueError("Assets.car does not contain the expected BrandGreen asset")
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        return [f"ITMS-90546 preflight: {error}"]
+    return []
+
+
+def bundle_errors(app: Path, *, require_universal: bool = False, inspect_catalog: bool = False) -> list[str]:
     app = Path(app).resolve()
     errors = []
     if app.name != "Textractor Pro.app":
@@ -89,7 +116,7 @@ def bundle_errors(app: Path, *, require_universal: bool = False) -> list[str]:
     except (OSError, ValueError, plistlib.InvalidFileException) as error:
         return errors + [f"Built Info.plist: {error}"]
     expected = {
-        "CFBundleIdentifier": "com.textractor.app", "CFBundleName": "Textractor Pro",
+        "CFBundleIdentifier": "com.stevenpounds.textractor", "CFBundleName": "Textractor Pro",
         "CFBundleDisplayName": "Textractor Pro", "CFBundleExecutable": "Textractor",
         "CFBundlePackageType": "APPL", "LSMinimumSystemVersion": "14.0",
     }
@@ -111,6 +138,8 @@ def bundle_errors(app: Path, *, require_universal: bool = False) -> list[str]:
                 errors.append("App Store Mac archive must include both arm64 and x86_64")
         except (OSError, ValueError) as error:
             errors.append(str(error))
+    if require_universal or inspect_catalog:
+        errors.extend(compiled_catalog_errors(app, inspect_catalog=inspect_catalog))
     resources = app / "Contents/Resources"
     for relative in REQUIRED_RESOURCES:
         path = resources / relative
@@ -129,7 +158,7 @@ def main() -> int:
     parser.add_argument("app", type=Path)
     parser.add_argument("--require-universal", action="store_true")
     args = parser.parse_args()
-    errors = bundle_errors(args.app, require_universal=args.require_universal)
+    errors = bundle_errors(args.app, require_universal=args.require_universal, inspect_catalog=args.require_universal)
     if errors:
         parser.exit(1, "Mac app packaging failed:\n- " + "\n- ".join(errors) + "\n")
     print(f"Mac app identity, executable and runtime resources passed: {args.app}")

@@ -19,7 +19,7 @@ from verify_macos_bundle import bundle_errors
 ROOT = Path(__file__).resolve().parent.parent
 PLATFORMS = {
     "macos": {"scheme": "Textractor", "destination": "generic/platform=macOS",
-              "bundle_id": "com.textractor.app", "version": "2.0.0", "build": "2000"},
+              "bundle_id": "com.stevenpounds.textractor", "version": "2.0.0", "build": "2003"},
     "ios": {"scheme": "TextractorMobile", "destination": "generic/platform=iOS",
             "bundle_id": "com.textractor.app.ios", "version": "1.0", "build": "1"},
 }
@@ -123,7 +123,7 @@ def app_info(app: Path, platform: str) -> dict:
 def verified_archive_app(archive: Path, platform: str) -> tuple[Path, dict]:
     app = archive_app(archive)
     if platform == "macos":
-        errors = bundle_errors(app, require_universal=True)
+        errors = bundle_errors(app, require_universal=True, inspect_catalog=True)
         if errors:
             raise ValueError("Mac archive packaging failed:\n- " + "\n- ".join(errors))
     return app, app_info(app, platform)

@@ -50,12 +50,14 @@ with open(path, 'rb') as stream:
     info = plistlib.load(stream)
 for key, variable, fallback in (
     ('CFBundleShortVersionString', 'MARKETING_VERSION', '2.0.0'),
-    ('CFBundleVersion', 'CURRENT_PROJECT_VERSION', '2000'),
+    ('CFBundleVersion', 'CURRENT_PROJECT_VERSION', '2003'),
 ):
     value = os.environ.get(variable, fallback)
     if not re.fullmatch(r'[0-9]+(?:\.[0-9]+){0,2}', value):
         raise SystemExit(f'Invalid {variable}: use one to three numeric components')
     info[key] = value
+# The standalone development wrapper uses the legacy icon, not the App Store catalog.
+info['CFBundleIconFile'] = 'textractor'
 with open(path, 'wb') as stream:
     plistlib.dump(info, stream)
 PY

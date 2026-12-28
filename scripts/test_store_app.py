@@ -6,7 +6,7 @@ from verify_store_app import validate_distribution, inspect
 
 class StoreAppTests(unittest.TestCase):
     def setUp(self):
-        self.details = ('Identifier=com.textractor.app\nAuthority=Apple Distribution: Fixture\n'
+        self.details = ('Identifier=com.stevenpounds.textractor\nAuthority=Apple Distribution: Fixture\n'
                         'Authority=Apple Root CA\nTeamIdentifier=A123456789\n')
         self.entitlements = {'com.apple.security.app-sandbox': True}
 

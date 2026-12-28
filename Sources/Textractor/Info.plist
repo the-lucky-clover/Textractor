@@ -7,7 +7,7 @@
     <key>CFBundleExecutable</key>
     <string>Textractor</string>
     <key>CFBundleIdentifier</key>
-    <string>com.textractor.app</string>
+    <string>com.stevenpounds.textractor</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -34,10 +34,6 @@
     <true/>
     <key>NSSupportsSuddenTermination</key>
     <true/>
-    <key>CFBundleIconFile</key>
-    <string>textractor</string>
-    <key>CFBundleIconName</key>
-    <string>Textractor</string>
     <key>NSScreenCaptureUsageDescription</key>
     <string>Textractor Pro needs Screen Recording access to extract text from selected regions and windows on your screen. All processing is performed locally on your Mac</string>
     <key>NSCameraUsageDescription</key>

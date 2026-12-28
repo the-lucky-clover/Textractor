@@ -40,7 +40,7 @@ def validate_distribution(details, entitlements, team):
 def inspect(app, team, version, build):
     if sys.platform != 'darwin':
         raise ValueError('Distribution signature verification requires macOS')
-    errors = bundle_errors(app, require_universal=True)
+    errors = bundle_errors(app, require_universal=True, inspect_catalog=True)
     if errors:
         raise ValueError('; '.join(errors))
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())

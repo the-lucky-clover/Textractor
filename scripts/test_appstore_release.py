@@ -15,11 +15,11 @@ import appstore_release as release
 
 class AppStoreReleaseTests(unittest.TestCase):
     def test_signed_archive_requires_matching_team_and_identifier(self):
-        valid = "Executable=/tmp/Textractor Pro.app/Contents/MacOS/Textractor\nIdentifier=com.textractor.app\nAuthority=Apple Development: Test Fixture\nTeamIdentifier=A123456789\n"
+        valid = "Executable=/tmp/Textractor Pro.app/Contents/MacOS/Textractor\nIdentifier=com.stevenpounds.textractor\nAuthority=Apple Development: Test Fixture\nTeamIdentifier=A123456789\n"
         release.validate_signature_identity(valid, "macos", "A123456789")
         for invalid in (
             valid.replace("A123456789", "B987654321"),
-            valid.replace("Identifier=com.textractor.app", "Identifier=other.app"),
+            valid.replace("Identifier=com.stevenpounds.textractor", "Identifier=other.app"),
             valid.replace("Authority=Apple Development: Test Fixture", "Signature=adhoc"),
             valid.replace("Authority=Apple Development: Test Fixture\n", ""),
             "",
@@ -107,7 +107,7 @@ class AppStoreReleaseTests(unittest.TestCase):
             resources = app / "Contents/Resources"
             resources.mkdir(parents=True)
             path = app / "Contents/Info.plist"
-            info = {"CFBundleIdentifier": "com.textractor.app", "CFBundleDisplayName": "Textractor Pro",
+            info = {"CFBundleIdentifier": "com.stevenpounds.textractor", "CFBundleDisplayName": "Textractor Pro",
                     "CFBundleShortVersionString": "2.0.0", "CFBundleVersion": "2001"}
             path.write_bytes(plistlib.dumps(info))
             with self.assertRaises(FileNotFoundError):

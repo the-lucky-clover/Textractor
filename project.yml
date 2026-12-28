@@ -68,6 +68,9 @@ targets:
         excludes:
           - '*.entitlements'
           - MenuBar
+          - MacAssets.xcassets
+      - path: Sources/Textractor/Resources/MacAssets.xcassets
+        buildPhase: resources
       # StatusBarController resolves these images in the MenuBar subdirectory.
       # A normal Xcode group flattens loose resource files during copying.
       - path: Sources/Textractor/Resources/MenuBar
@@ -76,13 +79,14 @@ targets:
         createIntermediateGroups: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.textractor.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.stevenpounds.textractor
         INFOPLIST_FILE: Sources/Textractor/Info.plist
         PRODUCT_NAME: Textractor Pro
         PRODUCT_MODULE_NAME: Textractor
         EXECUTABLE_NAME: Textractor
         MARKETING_VERSION: '2.0.0'
-        CURRENT_PROJECT_VERSION: '2000'
+        CURRENT_PROJECT_VERSION: '2003'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SKIP_INSTALL: NO
       configs:
         Debug:
