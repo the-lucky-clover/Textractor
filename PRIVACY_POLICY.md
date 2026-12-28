@@ -1,3 +1,25 @@
+# Textractor Pro privacy policy for Mac
+
+For **Textractor Pro 2.0.0 on macOS**, read the [current privacy policy](https://the-lucky-clover.github.io/textractor-pro-site/privacy/), updated December 27, 2026. It covers how the app handles your data and how you can manage it.
+
+## What happens on your Mac
+
+- **Recognition.** Apple Vision reads the screen area, window, display or image you choose on your Mac. Screen capture requires Screen Recording permission. Importing an image file works without it. You can also choose to import a photo or scan with Continuity Camera.
+- **Storage.** Textractor Pro can copy text to the clipboard and retain history, capture records and recovery images locally. Source images can remain in temporary storage. The app does not automatically upload these records.
+- **Your controls.** You can clear text history, remove recovery images and erase diagnostics. Local diagnostics are off by default. Turning them off stops new entries and leaves existing entries until you erase them. Clipboard copies, temporary files, backups and exports can remain after you clear history.
+- **Sharing.** You choose whether to export or share content and where to send it. Opening recognized web links automatically is off by default.
+
+For help, see [Textractor Pro Support](https://the-lucky-clover.github.io/textractor-pro-site/support/). For support or privacy requests, email [theluckyclover@gmail.com](mailto:theluckyclover@gmail.com). Please leave out private screenshots, recognized text and other sensitive information.
+
+---
+
+## Archived policy for older versions
+
+The September 1, 2026 text below is preserved for historical reference. Its contact address and descriptions of data storage, retention and deletion are outdated. For version 2.0.0, use the current policy and contact details above.
+
+<details>
+<summary>Read the archived September 1, 2026 policy</summary>
+
 # Textractor Privacy Policy
 
 **Effective Date:** September 1, 2026  
@@ -162,3 +184,5 @@ For questions, concerns, or data requests:
 ---
 
 *Textractor is open source. You can audit the code at: https://github.com/the-lucky-clover/Textractor*
+
+</details>
