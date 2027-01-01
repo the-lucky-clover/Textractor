@@ -39,7 +39,7 @@ PLATFORM_PATHS = {
         "appstore/macos",
         "qa/ocr-policy.json",
     ),
-    "ios": COMMON_PATHS + ("ios", "appstore/ios"),
+    "ios": COMMON_PATHS + ("ios", "appstore/ios", "Sources/Textractor/Models/ScanHandoff.swift"),
 }
 
 

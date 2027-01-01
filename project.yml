@@ -13,12 +13,15 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: '17.0'
-    sources: [ios/TextractorMobile]
+    sources:
+      - path: ios/TextractorMobile
+      - path: Sources/Textractor/Models/ScanHandoff.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.textractor.app.ios
         PRODUCT_NAME: Textractor Pro
         PRODUCT_MODULE_NAME: TextractorMobile
+        INFOPLIST_KEY_NSCameraUsageDescription: "Take photos or scan documents for text recognition on this device or your Mac."
         EXECUTABLE_NAME: TextractorMobile
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleName: Textractor Pro

@@ -258,17 +258,31 @@ public func startCaptureWindow(perCaptureLanguageOverride: Bool = false) {
     appState.isCapturing = false
   }
 
-    /// Continuity Camera (iPhone / iPad) capture -> OCR pipeline. macOS presents
-    /// a native system sheet so the user can Take Photo / Scan Documents; the
-    /// returned image is ingested and run through the same OCR path.
-    @MainActor
+    /// A Dock Handoff can arrive while the native camera panel is already open.
+    func acceptCameraHandoff(_ activity: NSUserActivity) -> Bool {
+        let controller = ContinuityCameraController.shared
+        if controller.isWaiting { return controller.receive(activity) }
+        guard !appState.isCapturing, captureWindows.isEmpty else {
+            appState.toast = ToastState(kind: .info, headline: "Capture in progress",
+                                        body: "Finish the current capture, then retry Handoff.")
+            return false
+        }
+        appState.isCapturing = true
+        Task { await processCameraCapture(activity) }
+        return true
+    }
+
     public func runContinuityCameraCapture() async {
         guard !appState.isCapturing, captureWindows.isEmpty else { return }
         appState.isCapturing = true
+        await processCameraCapture(nil)
+    }
+
+    private func processCameraCapture(_ activity: NSUserActivity?) async {
         defer { appState.isCapturing = false }
         appState.pipelinePhase = .capturing
         do {
-            let captures = try await ScreenshotService.shared.captureFromContinuityCamera()
+            let captures = try await ScreenshotService.shared.captureFromContinuityCamera(activity: activity)
             var pages: [String] = []
             for capture in captures {
                 CaptureExtras.shared.beginCapture()

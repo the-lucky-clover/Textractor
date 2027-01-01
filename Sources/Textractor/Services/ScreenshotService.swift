@@ -326,18 +326,24 @@ public final class ScreenshotService: NSObject {
 
     /// Receive native AppKit device imports, including every page of a scan.
     @MainActor
-    public func captureFromContinuityCamera() async throws -> [CapturedImage] {
-        let urls = try await ContinuityCameraController.shared.capture()
+    public func captureFromContinuityCamera(activity: NSUserActivity? = nil) async throws -> [CapturedImage] {
+        let urls = try await ContinuityCameraController.shared.capture(activity: activity)
         defer {
             if let directory = urls.first?.deletingLastPathComponent() {
                 try? FileManager.default.removeItem(at: directory)
             }
         }
         var captures: [CapturedImage] = []
-        for url in urls {
-            captures.append(try await captureFromFile(at: url, origin: .continuityCamera))
+        do {
+            for url in urls {
+                try Task.checkCancellation()
+                captures.append(try await captureFromFile(at: url, origin: .continuityCamera))
+            }
+            return captures
+        } catch {
+            for capture in captures { try? FileManager.default.removeItem(at: capture.fileURL) }
+            throw error
         }
-        return captures
     }
 
     /// Capture frames from a video URL at regular intervals and run OCR on each.

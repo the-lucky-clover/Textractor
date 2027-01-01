@@ -78,6 +78,7 @@ struct ScreenshotImportView: View {
                     }
                     #endif
                 }
+                CameraActions().disabled(busy)
                 if busy {
                     Section {
                         ProgressView(value: Double(progress), total: Double(max(total, 1)))

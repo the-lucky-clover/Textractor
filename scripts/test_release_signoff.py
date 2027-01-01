@@ -132,6 +132,12 @@ class SourceEvidenceTests(unittest.TestCase):
                     verify_tested_source(self.root, self.commit, "macos")
                 self.write(path, old)
 
+    def test_scan_handoff_is_a_shipping_input_for_both_apps(self):
+        self.write("Sources/Textractor/Models/ScanHandoff.swift", "struct ScanDescriptor {}")
+        for platform in ("macos", "ios"):
+            with self.subTest(platform=platform), self.assertRaisesRegex(ValueError, "ScanHandoff.swift"):
+                verify_tested_source(self.root, self.commit, platform)
+
     def test_platform_specific_source_is_scoped(self):
         self.write("ios/Probe.swift", "let value = 2\n")
         verify_tested_source(self.root, self.commit, "macos")
