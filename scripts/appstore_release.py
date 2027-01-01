@@ -15,6 +15,7 @@ import sys
 
 from check_release_signoff import PLATFORM_PATHS
 from verify_macos_bundle import bundle_errors
+from validate_macos_archive import validate_export
 
 ROOT = Path(__file__).resolve().parent.parent
 PLATFORMS = {
@@ -264,9 +265,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "upload":
             print("Xcode upload finished. Check App Store Connect processing; this did not submit for review or publish the app.")
         else:
+            if args.platform == "macos":
+                validate_export(output, actual_version, actual_build)
             print(f"Exported App Store package to {output}. No upload or review submission was performed.")
         return 0
-    except (ValueError, OSError, KeyError, json.JSONDecodeError, plistlib.InvalidFileException, subprocess.CalledProcessError) as error:
+    except (ValueError, OSError, KeyError, json.JSONDecodeError, plistlib.InvalidFileException, subprocess.SubprocessError) as error:
         print(f"Textractor Pro release stopped: {error}", file=sys.stderr)
         return 1
 

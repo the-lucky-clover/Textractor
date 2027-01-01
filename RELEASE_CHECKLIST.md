@@ -20,6 +20,28 @@ record test passes. Machine-readable evidence belongs in
 - [ ] Pass the macOS submission gate, upload the intended build and complete App Review
   submission in [Phase 6](qa/RELEASE_PLAN.md#phase-6--submit-and-confirm-the-result).
 
+## Check a Mac archive or installer locally
+
+Use the XcodeGen macOS target in `project.yml` for App Store builds. The SwiftPM
+`build.sh` wrapper is for development. On a Mac, check each existing artifact
+independently. Replace the example paths and numbers with the intended candidate.
+
+```sh
+python3 scripts/validate_macos_archive.py "/path/Textractor Pro.xcarchive" --version 2.0.0 --build 2003
+python3 scripts/validate_macos_archive.py "/path/Textractor Pro.pkg" --version 2.0.0 --build 2003
+```
+
+The same command accepts a standalone `.app`. It checks the universal executable,
+identity, runtime resources and the compiled `Contents/Resources/Assets.car` with
+`assetutil`, including the project's `BrandGreen` color. A catalog confined to a
+SwiftPM resource bundle fails. Installer inspection uses a temporary directory
+and runs no installer scripts. Record the catalog hash with each result. Two
+packages with the same build number can contain different resources.
+
+The local Mac export action checks the resulting installer before reporting
+success. Keep signing and Apple validation separate. These inspection commands
+do not build, sign, install or upload anything.
+
 ## iOS is a separate release decision
 
 - [ ] Complete the [iOS-specific plan](qa/RELEASE_PLAN.md#ios-follow-on) and its own signoff.
